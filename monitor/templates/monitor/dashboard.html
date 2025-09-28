@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Level Controller</title>
+  <style>
+    :root {
+      --primary-color: #005A9C;
+      --secondary-color: #F0F8FF;
+      --accent-color: #00BFFF;
+      --text-color: #333;
+      --border-color: #E0E0E0;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --danger-color: #dc3545;
+      --off-color: #6c757d;
+      --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--secondary-color);
+      color: var(--text-color);
+      margin: 0;
+      /* Use Flexbox to center the content */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-size: 16px;
+    }
+
+    .portal-container {
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      padding: 40px;
+      width: 90%;
+      max-width: 900px;
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 20px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      color: var(--primary-color);
+      margin: 0;
+      font-size: 2.5em;
+      font-weight: 600;
+    }
+
+    .header p {
+      color: #666;
+      margin-top: 5px;
+      font-size: 1.1em;
+    }
+
+    .tank-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tank {
+      width: 150px;
+      height: 280px;
+      border: 5px solid #333;
+      margin: 20px auto;
+      position: relative;
+      background: #f9f9f9;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .water {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      transition: height 0.7s ease-in-out, background-color 0.7s ease-in-out;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    
+    .water-level-label {
+        color: white;
+        font-weight: bold;
+        font-size: 1.2em;
+        padding-bottom: 15px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+
+    .controls-section {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .status-item {
+      background-color: var(--secondary-color);
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 5px solid var(--primary-color);
+    }
+
+    .status-item p {
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .status-item span {
+      font-weight: 700;
+      float: right;
+    }
+
+    .status-on { color: var(--success-color); }
+    .status-off { color: var(--off-color); }
+
+    .control-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    button {
+      padding: 15px 20px;
+      font-size: 1em;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+      width: 100%;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-auto { background-color: #2E8B57; color: white; }
+    .btn-manual { background-color: #DAA520; color: white; }
+    .btn-pump-on { background-color: var(--success-color); color: white; }
+    .btn-pump-off { background-color: var(--danger-color); color: white; }
+
+    .footer {
+      grid-column: 1 / -1;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.9em;
+      color: #777;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .portal-container {
+        grid-template-columns: 1fr;
+        padding: 25px;
+        gap: 30px;
+      }
+      .header h1 {
+        font-size: 2em;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="portal-container">
+    <header class="header">
+      <h1>Water Level Controller</h1>
+      <p></p>
+    </header>
+
+    <section class="tank-section">
+      <div class="tank">
+        <div class="water" style="height:0%; background: lightblue;">
+            <span class="water-level-label">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-section">
+      <div class="status-grid">
+        <div class="status-item"><p>Low Probe: <span id="low-status">--</span></p></div>
+        <div class="status-item"><p>Middle Probe: <span id="middle-status">--</span></p></div>
+        <div class="status-item"><p>High Probe: <span id="high-status">--</span></p></div>
+        <div class="status-item"><p>Pump State: <span id="pump-status">--</span></p></div>
+        <div class="status-item" style="grid-column: 1 / -1;"><p>Mode: <span id="mode-status">--</span></p></div>
+      </div>
+
+      <div class="control-buttons">
+        <form method="post" action="{% url 'set_command' %}">
+          {% csrf_token %}
+          <input type="hidden" name="auto" value="{% if control.auto %}0{% else %}1{% endif %}">
+          <button type="submit" class="{% if control.auto %}btn-manual{% else %}btn-auto{% endif %}">
+            {% if control.auto %}Switch to MANUAL{% else %}Switch to AUTO{% endif %}
+          </button>
+        </form>
+
+        <form method="post" action="{% url 'set_command' %}">
+          {% csrf_token %}
+          <input type="hidden" name="auto" value="{{ control.auto|yesno:'1,0' }}">
+          <input type="hidden" name="pump" value="{% if control.pump %}0{% else %}1{% endif %}">
+          <button type="submit" class="{% if control.pump %}btn-pump-off{% else %}btn-pump-on{% endif %}" {% if control.auto %}disabled title="Switch to Manual mode to control pump"{% endif %}>
+            {% if control.pump %}Turn Pump OFF{% else %}Turn Pump ON{% endif %}
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>All Rights Reserved. Abraham Adesanya Polytechnic</p>
+    </footer>
+  </div>
+
+  <script>
+    function fetchStatus() {
+      // Using a mock fetch for demonstration if the URL is not available
+      const mockFetch = () => Promise.resolve({
+          json: () => Promise.resolve({
+              low: Math.random() > 0.5,
+              middle: Math.random() > 0.5,
+              high: Math.random() > 0.5,
+              pump: Math.random() > 0.5,
+              auto: Math.random() > 0.5,
+          })
+      });
+
+      // Replace mockFetch with the original fetch in your Django environment
+      fetch("{% url 'command_view' %}")
+        .then(response => response.json())
+        .then(data => {
+          const tankWater = document.querySelector(".tank .water");
+          const waterLevelLabel = document.querySelector(".water-level-label");
+          let height = 0;
+          let color = 'var(--accent-color)';
+          let levelText = "0%";
+
+          if (data.high) {
+            height = 100;
+            color = 'var(--success-color)';
+            levelText = "100%";
+          } else if (data.middle) {
+            height = 66;
+            color = 'var(--warning-color)';
+            levelText = "66%";
+          } else if (data.low) {
+            height = 33;
+            color = 'var(--danger-color)';
+            levelText = "33%";
+          }
+
+          tankWater.style.height = height + "%";
+          tankWater.style.backgroundColor = color;
+          waterLevelLabel.textContent = levelText;
+
+          // Update status text with color coding
+          const updateStatus = (elementId, state) => {
+              const el = document.getElementById(elementId);
+              el.textContent = state ? "ON" : "OFF";
+              el.className = state ? 'status-on' : 'status-off';
+          };
+          
+          updateStatus('low-status', data.low);
+          updateStatus('middle-status', data.middle);
+          updateStatus('high-status', data.high);
+          updateStatus('pump-status', data.pump);
+
+          const modeEl = document.getElementById('mode-status');
+          modeEl.textContent = data.auto ? "AUTO" : "MANUAL";
+          modeEl.className = data.auto ? 'status-on' : 'status-off';
+        })
+        .catch(err => console.error("Error fetching status:", err));
+    }
+
+    // Fetch status on page load and then every 2 seconds
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchStatus();
+        setInterval(fetchStatus, 2000);
+    });
+  </script>
+
+</body>
+</html>
